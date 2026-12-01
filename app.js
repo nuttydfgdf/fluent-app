@@ -204,21 +204,21 @@
   function rLearn() { S.ph = 0; drawLearn(); }
   function drawLearn() {
     var it = byId(S.cur.id), ph = S.ph;
-    var titles = ['① ฟังและอ่านให้เข้าใจ', '② พูดตามโดยดูข้อความ', '③ พูดตามโดยไม่ดูข้อความ (แตะข้อความเพื่อเปิด)'];
+    var titles = ['① ฟังและอ่านให้เข้าใจ', '② พูดตามโดยไม่ดูข้อความ (แตะข้อความเพื่อเปิด)'];
     view(prog() + '<div class="card"><div class="tag">ของใหม่ · ' + esc(it.packTitle) + '</div><div class="tag">' + titles[ph] + '</div>' +
-      '<p class="en ' + (ph === 2 ? 'blur' : '') + '" data-act="unblur">' + esc(it.text) + '</p><p class="th">' + esc(it.th) + '</p>' +
+      '<p class="en ' + (ph === 1 ? 'blur' : '') + '" data-act="unblur">' + esc(it.text) + '</p><p class="th">' + esc(it.th) + '</p>' +
       '<div id="fb" class="fb"></div><audio id="mine" controls hidden></audio></div>' +
       '<div class="row wrap"><button class="btn" data-act="play" data-r="1">🔊 ปกติ</button><button class="btn" data-act="play" data-r="0.7">🐢 ช้า</button>' +
       '<button class="btn" data-act="play" data-r="' + db.settings.rate + '" data-o="1">🎧 พูดพร้อมกัน</button></div>' +
       '<div class="row wrap">' + (micOn() ? '<button class="btn" data-act="say">🎤 พูดแล้วตรวจ</button>' : '') +
       (canRec && db.settings.mic ? '<button class="btn" id="recbtn" data-act="rec">🎙 อัดเทียบเสียง</button>' : '') + '</div>' +
-      '<button class="btn primary big" data-act="nextph">' + (ph < 2 ? 'ต่อไป →' : 'ทดสอบจากความหมาย →') + '</button>');
+      '<button class="btn primary big" data-act="nextph">' + (ph < 1 ? 'ต่อไป →' : 'ทดสอบจากความหมาย →') + '</button>');
     if (ph === 0) speak(it.text, 1);
   }
   A.unblur = function (d, b) { b.classList.remove('blur'); };
   A.nextph = function () {
     stopAll();
-    if (S.ph < 2) { S.ph++; drawLearn(); } else rReview(byId(S.cur.id), true);
+    if (S.ph < 1) { S.ph++; drawLearn(); } else rReview(byId(S.cur.id), true);
   };
   A.say = function () {
     var it = byId(S.cur.id); stopAll(); S.said = '';
