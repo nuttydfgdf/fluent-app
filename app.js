@@ -124,9 +124,63 @@
         (p.freshLeft ? '<button class="btn big" data-act="more">+ เพิ่มของใหม่อีก 3 รายการ</button>' : '')) + '</div>' +
       '<div class="card"><b>🔥 ' + live + ' วันติดกัน</b><p class="hint">ฝึกวันละ 10-15 นาทีสม่ำเสมอ ดีกว่าฝึกนานๆ ครั้ง พูดผิดไม่เป็นไร ผิดคือข้อมูลให้ระบบจัดตารางทบทวน</p>' +
       '<label>โหมดเงียบ (ไม่ใช้ไมค์ เหมาะตอนอยู่ที่สาธารณะ)<input type="checkbox" data-set="silent" ' + (db.settings.mic ? '' : 'checked') + '></label>' +
-      (SR ? '' : '<p class="hint">เบราว์เซอร์นี้ไม่รองรับการฟังเสียง จะใช้โหมดประเมินตัวเอง (แนะนำ Chrome/Edge)</p>') + '</div>');
+      (SR ? '' : '<p class="hint">เบราว์เซอร์นี้ไม่รองรับการฟังเสียง จะใช้โหมดประเมินตัวเอง (แนะนำ Chrome/Edge)</p>') + '</div>' +
+      '<div class="card"><b>🗣 Read &amp; Repeat</b><p class="hint">อ่านประโยค ฟังเสียงตัวอย่าง พูดตาม แล้วกด Next ได้ทันที ไม่จับเวลาและไม่ให้คะแนน</p>' +
+      '<button class="btn big" data-act="repeatMode">เริ่มโหมดอ่านแล้วพูดตาม →</button></div>');
   }
   A.more = function () { db.daily.newDone -= 3; save(); rHome(); };
+
+  /* ---------- read & repeat mode (no grading) ---------- */
+  A.repeatMode = function () {
+    stopAll(); S = null; rRepeatSetup();
+  };
+  function rRepeatSetup() {
+    var packs = {}, items = activeItems();
+    items.forEach(function (it) { packs[it.pack] = it.packTitle; });
+    var opts = '<option value="all">ทุกชุด (' + items.length + ' ประโยค)</option>';
+    Object.keys(packs).forEach(function (k) {
+      var count = items.filter(function (it) { return it.pack === k; }).length;
+      opts += '<option value="' + esc(k) + '">' + esc(packs[k]) + ' (' + count + ')</option>';
+    });
+    view('<h1>อ่านแล้วพูดตาม</h1><div class="card"><div class="tag">Read &amp; Repeat · ไม่ทดสอบ ไม่ให้คะแนน</div>' +
+      '<p>ฟังประโยคภาษาอังกฤษ อ่านตามหรือพูดตามให้จบ แล้วกด Next เพื่อไปประโยคถัดไป</p>' +
+      '<label>เลือกชุดประโยค<select id="repeat-pack">' + opts + '</select></label>' +
+      '<button class="btn primary big" data-act="repeatStart">เริ่มฝึก →</button>' +
+      '<button class="btn" data-act="tab" data-v="home">กลับหน้าหลัก</button></div>');
+  }
+  A.repeatStart = function () {
+    var key = $('#repeat-pack').value;
+    var items = activeItems().filter(function (it) { return key === 'all' || it.pack === key; });
+    if (!items.length) return toast('ไม่มีประโยคในชุดนี้');
+    S = { mode: 'repeat', items: items.map(function (it) { return { id: it.id }; }),
+      index: 0, done: 0, total: items.length, cur: null };
+    renderRepeat();
+  };
+  function renderRepeat() {
+    stopAll();
+    if (!S || S.index >= S.items.length) return rRepeatDone();
+    var it = byId(S.items[S.index].id);
+    S.cur = { id: it.id };
+    view(prog() + '<div class="card"><div class="tag">Read &amp; Repeat · ' + esc(it.packTitle) +
+      '</div><p class="en">' + esc(it.text) + '</p><p class="th">' + esc(it.th) + '</p>' +
+      '<p class="hint">ฟังประโยค แล้วพูดตามได้เลย เมื่อพร้อมแล้วกด Next</p></div>' +
+      '<div class="row wrap"><button class="btn" data-act="play" data-r="1">🔊 ฟังอีกครั้ง</button>' +
+      '<button class="btn" data-act="play" data-r="0.75">🐢 ฟังช้า</button></div>' +
+      '<button class="btn primary big" data-act="repeatNext">Next →</button>');
+    speak(it.text, 1);
+  }
+  A.repeatNext = function () {
+    if (!S || S.mode !== 'repeat') return;
+    S.done++; S.index++; renderRepeat();
+  };
+  function rRepeatDone() {
+    var total = S ? S.total : 0;
+    view('<div class="card"><p class="cue">จบชุดฝึกแล้ว</p><p>คุณฝึกครบ ' + total + ' ประโยค</p>' +
+      '<p class="hint">โหมดนี้ไม่มีคะแนน เน้นฝึกพูดตามให้เป็นธรรมชาติ</p>' +
+      '<button class="btn primary big" data-act="repeatMode">ฝึกอีกชุด</button>' +
+      '<button class="btn" data-act="tab" data-v="home">กลับหน้าหลัก</button></div>');
+    S = null;
+  }
   A.start = function () {
     var p = plan();
     S = { q: p.reviews.map(function (i) { return { k: 'r', id: i.id }; }).concat(p.news.map(function (i) { return { k: 'l', id: i.id }; })), done: 0, lat: [], r: null };
