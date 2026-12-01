@@ -1,4 +1,4 @@
-const CACHE = 'fluent-v2';
+const CACHE = 'fluent-v3';
 const FILES = ['./', 'index.html', 'style.css', 'srs.js', 'content.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
